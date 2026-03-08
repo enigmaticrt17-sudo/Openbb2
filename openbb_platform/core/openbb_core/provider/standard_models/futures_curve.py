@@ -3,14 +3,13 @@
 from datetime import date as dateType
 from typing import Optional, Union
 
-from pydantic import Field, field_validator
-
 from openbb_core.provider.abstract.data import Data
 from openbb_core.provider.abstract.query_params import QueryParams
 from openbb_core.provider.utils.descriptions import (
     DATA_DESCRIPTIONS,
     QUERY_DESCRIPTIONS,
 )
+from pydantic import Field, field_validator
 
 
 class FuturesCurveQueryParams(QueryParams):
@@ -27,6 +26,27 @@ class FuturesCurveQueryParams(QueryParams):
     def to_upper(cls, v):
         """Convert field to uppercase."""
         return v.upper()
+
+    @field_validator("date", mode="before", check_fields=False)
+    @classmethod
+    def _validate_date(cls, v):
+        """Validate the date."""
+        # pylint: disable=import-outside-toplevel
+        from pandas import to_datetime
+
+        if v is None:
+            return None
+        if isinstance(v, dateType):
+            return v.strftime("%Y-%m-%d")
+        new_dates: list = []
+        if isinstance(v, str):
+            dates = v.split(",")
+        if isinstance(v, list):
+            dates = v
+        for date in dates:
+            new_dates.append(to_datetime(date).date().strftime("%Y-%m-%d"))
+
+        return ",".join(new_dates) if new_dates else None
 
 
 class FuturesCurveData(Data):

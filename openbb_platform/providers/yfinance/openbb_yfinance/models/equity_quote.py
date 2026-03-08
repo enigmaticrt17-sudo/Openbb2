@@ -31,27 +31,27 @@ class YFinanceEquityQuoteData(EquityQuoteData):
         "prev_close": "previousClose",
         "year_high": "fiftyTwoWeekHigh",
         "year_low": "fiftyTwoWeekLow",
+        "ma_50d": "fiftyDayAverage",
+        "ma_200d": "twoHundredDayAverage",
+        "volume_average": "averageVolume",
+        "volume_average_10d": "averageDailyVolume10Day",
     }
 
     ma_50d: Optional[float] = Field(
         default=None,
         description="50-day moving average price.",
-        alias="fiftyDayAverage",
     )
     ma_200d: Optional[float] = Field(
         default=None,
         description="200-day moving average price.",
-        alias="twoHundredDayAverage",
     )
     volume_average: Optional[float] = Field(
         default=None,
         description="Average daily trading volume.",
-        alias="averageVolume",
     )
     volume_average_10d: Optional[float] = Field(
         default=None,
         description="Average daily trading volume in the last 10 days.",
-        alias="averageDailyVolume10Day",
     )
     currency: Optional[str] = Field(
         default=None,
@@ -78,7 +78,10 @@ class YFinanceEquityQuoteFetcher(
         """Extract the raw data from YFinance."""
         # pylint: disable=import-outside-toplevel
         import asyncio  # noqa
-        from yfinance import Ticker  # noqa
+        from openbb_core.provider.utils.helpers import get_requests_session
+        from yfinance import Ticker
+
+        session = get_requests_session()
 
         symbols = query.symbol.split(",")
         results = []
@@ -108,10 +111,14 @@ class YFinanceEquityQuoteFetcher(
 
         async def get_one(symbol):
             """Get the data for one ticker symbol."""
-            result = {}
-            ticker = {}
+            result: dict = {}
+            ticker: dict = {}
             try:
-                ticker = Ticker(symbol).get_info()
+                ticker = Ticker(
+                    symbol,
+                    session=session,
+                    proxy=session.proxies if session.proxies else None,
+                ).get_info()
             except Exception as e:
                 warn(f"Error getting data for {symbol}: {e}")
             if ticker:

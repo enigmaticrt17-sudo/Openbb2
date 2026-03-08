@@ -219,7 +219,7 @@ class ROUTER_etf(Container):
             End date of the data, in YYYY-MM-DD format.
         provider : Optional[Literal['fmp', 'intrinio', 'polygon', 'tiingo', 'yfinance']]
             The provider to use, by default None. If None, the priority list configured in the settings is used. Default priority: fmp, intrinio, polygon, tiingo, yfinance.
-        interval : Union[Literal['1m', '5m', '15m', '30m', '1h', '4h', '1d'], Literal['1m', '5m', '10m', '15m', '30m', '60m', '1h', '1d', '1W', '1M', '1Q', '1Y'], str, Literal['1d', '1W', '1M', '1Y'], Literal['1m', '2m', '5m', '15m', '30m', '60m', '90m', '1h', '1d', '5d', '1W', '1M', '1Q']]
+        interval : Union[Literal['1m', '5m', '15m', '30m', '1h', '4h', '1d'], Literal['1m', '5m', '10m', '15m', '30m', '60m', '1h', '1d', '1W', '1M', '1Q', '1Y'], str, Literal['1m', '5m', '15m', '30m', '90m', '1h', '2h', '4h', '1d', '1W', '1M', '1Y'], Literal['1m', '2m', '5m', '15m', '30m', '60m', '90m', '1h', '1d', '5d', '1W', '1M', '1Q']]
             Time interval of the data to return. (provider: fmp, intrinio, polygon, tiingo, yfinance)
         start_time : Optional[datetime.time]
             Return intervals starting at the specified time on the `start_date` formatted as 'HH:MM:SS'. (provider: intrinio)
@@ -337,6 +337,15 @@ class ROUTER_etf(Container):
                 info={
                     "symbol": {
                         "fmp": {"multiple_items_allowed": True, "choices": None},
+                        "polygon": {"multiple_items_allowed": True, "choices": None},
+                        "tiingo": {"multiple_items_allowed": True, "choices": None},
+                        "yfinance": {"multiple_items_allowed": True, "choices": None},
+                    },
+                    "interval": {
+                        "fmp": {
+                            "multiple_items_allowed": False,
+                            "choices": ["1m", "5m", "15m", "30m", "1h", "4h", "1d"],
+                        },
                         "intrinio": {
                             "multiple_items_allowed": False,
                             "choices": [
@@ -354,18 +363,22 @@ class ROUTER_etf(Container):
                                 "1Y",
                             ],
                         },
-                        "polygon": {"multiple_items_allowed": True, "choices": None},
-                        "tiingo": {"multiple_items_allowed": True, "choices": None},
-                        "yfinance": {"multiple_items_allowed": True, "choices": None},
-                    },
-                    "interval": {
-                        "fmp": {
-                            "multiple_items_allowed": False,
-                            "choices": ["1m", "5m", "15m", "30m", "1h", "4h", "1d"],
-                        },
                         "tiingo": {
                             "multiple_items_allowed": False,
-                            "choices": ["1m", "5m", "15m", "30m", "1h", "4h", "1d"],
+                            "choices": [
+                                "1m",
+                                "5m",
+                                "15m",
+                                "30m",
+                                "90m",
+                                "1h",
+                                "2h",
+                                "4h",
+                                "1d",
+                                "1W",
+                                "1M",
+                                "1Y",
+                            ],
                         },
                         "yfinance": {
                             "multiple_items_allowed": False,
@@ -413,7 +426,7 @@ class ROUTER_etf(Container):
             Symbol to get data for. (ETF)
         provider : Optional[Literal['fmp', 'intrinio', 'sec']]
             The provider to use, by default None. If None, the priority list configured in the settings is used. Default priority: fmp, intrinio, sec.
-        date : Optional[Union[str, datetime.date]]
+        date : Optional[Union[datetime.date, str]]
             A specific date to get data for. Entering a date will attempt to return the NPORT-P filing for the entered date. This needs to be _exactly_ the date of the filing. Use the holdings_date command/endpoint to find available filing dates for the ETF. (provider: fmp);
             A specific date to get data for. (provider: intrinio);
             A specific date to get data for.  The date represents the period ending. The date entered will return the closest filing. (provider: sec)
@@ -1358,6 +1371,21 @@ class ROUTER_etf(Container):
                     "query": query,
                 },
                 extra_params=kwargs,
+                info={
+                    "exchange": {
+                        "fmp": {
+                            "multiple_items_allowed": False,
+                            "choices": [
+                                "AMEX",
+                                "NYSE",
+                                "NASDAQ",
+                                "ETF",
+                                "TSX",
+                                "EURONEXT",
+                            ],
+                        }
+                    }
+                },
             )
         )
 

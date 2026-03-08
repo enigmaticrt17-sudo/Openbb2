@@ -11,6 +11,7 @@ from openbb_fmp.models.balance_sheet import FMPBalanceSheetFetcher
 from openbb_fmp.models.balance_sheet_growth import FMPBalanceSheetGrowthFetcher
 from openbb_fmp.models.calendar_dividend import FMPCalendarDividendFetcher
 from openbb_fmp.models.calendar_earnings import FMPCalendarEarningsFetcher
+from openbb_fmp.models.calendar_events import FMPCalendarEventsFetcher
 from openbb_fmp.models.calendar_splits import FMPCalendarSplitsFetcher
 from openbb_fmp.models.cash_flow import FMPCashFlowStatementFetcher
 from openbb_fmp.models.cash_flow_growth import FMPCashFlowStatementGrowthFetcher
@@ -45,6 +46,7 @@ from openbb_fmp.models.executive_compensation import FMPExecutiveCompensationFet
 from openbb_fmp.models.financial_ratios import FMPFinancialRatiosFetcher
 from openbb_fmp.models.forward_ebitda_estimates import FMPForwardEbitdaEstimatesFetcher
 from openbb_fmp.models.forward_eps_estimates import FMPForwardEpsEstimatesFetcher
+from openbb_fmp.models.government_trades import FMPGovernmentTradesFetcher
 from openbb_fmp.models.historical_dividends import FMPHistoricalDividendsFetcher
 from openbb_fmp.models.historical_employees import FMPHistoricalEmployeesFetcher
 from openbb_fmp.models.historical_eps import FMPHistoricalEpsFetcher
@@ -60,7 +62,6 @@ from openbb_fmp.models.insider_trading import FMPInsiderTradingFetcher
 from openbb_fmp.models.institutional_ownership import FMPInstitutionalOwnershipFetcher
 from openbb_fmp.models.key_executives import FMPKeyExecutivesFetcher
 from openbb_fmp.models.key_metrics import FMPKeyMetricsFetcher
-from openbb_fmp.models.market_indices import FMPMarketIndicesFetcher
 from openbb_fmp.models.market_snapshots import FMPMarketSnapshotsFetcher
 from openbb_fmp.models.price_performance import FMPPricePerformanceFetcher
 from openbb_fmp.models.price_target import FMPPriceTargetFetcher
@@ -134,20 +135,6 @@ def test_fmp_currency_historical_fetcher(credentials=test_credentials):
     }
 
     fetcher = FMPCurrencyHistoricalFetcher()
-    result = fetcher.test(params, credentials)
-    assert result is None
-
-
-@pytest.mark.record_http
-def test_fmp_market_indices_fetcher(credentials=test_credentials):
-    """Test FMP market indices fetcher."""
-    params = {
-        "symbol": "^DJI",
-        "start_date": date(2023, 1, 1),
-        "end_date": date(2023, 1, 10),
-    }
-
-    fetcher = FMPMarketIndicesFetcher()
     result = fetcher.test(params, credentials)
     assert result is None
 
@@ -294,7 +281,7 @@ def test_fmp_share_statistics_fetcher(credentials=test_credentials):
 @pytest.mark.record_http
 def test_fmp_revenue_geographic_fetcher(credentials=test_credentials):
     """Test FMP revenue geographic fetcher."""
-    params = {"symbol": "AAPL"}
+    params = {"symbol": "AAPL", "period": "annual"}
 
     fetcher = FMPRevenueGeographicFetcher()
     result = fetcher.test(params, credentials)
@@ -304,7 +291,7 @@ def test_fmp_revenue_geographic_fetcher(credentials=test_credentials):
 @pytest.mark.record_http
 def test_fmp_revenue_business_line_fetcher(credentials=test_credentials):
     """Test FMP revenue business line fetcher."""
-    params = {"symbol": "AAPL"}
+    params = {"symbol": "AAPL", "period": "annual"}
 
     fetcher = FMPRevenueBusinessLineFetcher()
     result = fetcher.test(params, credentials)
@@ -775,5 +762,31 @@ def test_fmp_historical_market_cap_fetcher(credentials=test_credentials):
     }
 
     fetcher = FmpHistoricalMarketCapFetcher()
+    result = fetcher.test(params, credentials)
+    assert result is None
+
+
+@pytest.mark.record_http
+def test_fmp_government_trades_fetcher(credentials=test_credentials):
+    """Test FMP government trades fetcher.
+    params limit only functions when there is no parameter symbol.
+    """
+    params = {
+        "chamber": "senate",
+        "limit": 1,
+    }
+    fetcher = FMPGovernmentTradesFetcher()
+    result = fetcher.test(params, credentials)
+    assert result is None
+
+
+@pytest.mark.record_http
+def test_fmp_calendar_events_fetcher(credentials=test_credentials):
+    """Test FMP calendar events fetcher."""
+    params = {
+        "start_date": date(2025, 1, 7),
+        "end_date": date(2025, 1, 10),
+    }
+    fetcher = FMPCalendarEventsFetcher()
     result = fetcher.test(params, credentials)
     assert result is None
